@@ -3,195 +3,564 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Kegiatan</title>
+    <title>Rakap Kegiatan (Secured)</title>
+    
     <style>
-        /* CSS untuk Styling */
+        /* Gaya Umum */
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
-            background-color: #f4f7f8;
-        }
-        .container {
-            max-width: 800px;
-            margin: auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background-color: #F0F8FF;
         }
         h2 {
-            color: #333;
+            color: #00008B;
+        }
+        /* Gaya untuk Judul Utama di tengah */
+        .judul-tengah {
             text-align: center;
-            border-bottom: 2px solid #007bff;
-            padding-bottom: 10px;
-        }
-        form {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
+            margin-top: 10px;
             margin-bottom: 20px;
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            color: #483D8B;
         }
-        input[type="text"], input[type="date"], input[type="time"] {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            flex-grow: 1; /* Biar input memanjang */
-        }
-        button {
-            padding: 10px 15px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
+        /* Gaya Tabel */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-bottom: 50px;
+            background-color: #F0FFFF;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
         th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
+            border: 1px solid #000000;
+            padding: 5px;
             text-align: left;
         }
         th {
-            background-color: #e9ecef;
-            color: #333;
+            background-color: #6495ED; 
+            color: white;
         }
-        .btn-hapus {
+        .trash th {
             background-color: #dc3545;
+            color: white;
         }
-        .btn-hapus:hover {
-            background-color: #c82333;
+        /* Penyesuaian header agar Narasumber bisa mencakup 4 kolom */
+        .narasumber-header {
+            background-color: #6495ED;
+            text-align: center !important;
+            color: white;
+        }
+        /* Gaya Formulir */
+        .form-container, .auth-container {
+            background-color: #8FBC8F;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"], input[type="date"], input[type="password"] {
+            width: calc(100% - 12px);
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        /* Menggunakan textarea untuk keterangan agar bisa multi-baris */
+        textarea {
+            width: calc(100% - 15px);
+            padding: 9px;
+            border: 2px solid #7FFD4;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 50px;
+        }
+        /* Gaya Tombol */
+        button {
+            background-color: #6B8E23;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .delete-btn { background-color: #DC143C; }
+        .restore-btn { background-color: #17a2b8; }
+        .perm-delete-btn { background-color: #6c757d; }
+
+        /* Konten yang tersembunyi/terlihat */
+        #appContent {
+            display: none;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>🗓️ Rekap Kegiatan Sub Kegiatan Kualitas Keluarga</h2>
-
-    <form id="formKegiatan">
-        <input type="text" id="inputKegiatan" placeholder="Nama Kegiatan" required>
-        <input type="date" id="inputTanggal" required>
-        <input type="time" id="inputWaktu" required>
-        <button type="submit">Tambah Kegiatan</button>
-    </form>
-
-    <hr>
-
-    <h3>Daftar Kegiatan</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>No.</th>
-                <th>Kegiatan</th>
-                <th>Tanggal</th>
-                <th>Waktu</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody id="tabelBody">
-            </tbody>
-    </table>
-</div>
-
+    <h2 class="judul-tengah">🔒 Rekap Kegiatan Sub Kegiatan Kualitas Keluarga (Login Required)</h2><div id="authSection" class="auth-container">
+        <h3 id="authTitle">Login</h3>
+        <div class="form-group">
+            <label for="authUsername">Username (Email/NIK):</label>
+            <input type="text" id="authUsername" required>
+        </div>
+        <div class="form-group">
+            <label for="authPassword">Password:</label>
+            <input type="password" id="authPassword" required>
+        </div>
+        <button id="authPrimaryBtn" onclick="handleAuth()">Login</button>
+        <button id="authToggleBtn" style="background-color: #007bff;" onclick="toggleAuthMode()">Buat Akun Baru</button>
+        <div id="authMessage" style="color: red; margin-top: 10px;"></div>
+    </div>
+    <div id="appContent">
+        <div style="text-align: right; margin-bottom: 10px;">
+            <span id="welcomeMessage" style="font-weight: bold; margin-right: 10px;"></span>
+            <button style="background-color: #ffc107;" onclick="logout()">Logout</button>
+        </div>
+        <div class="form-container">
+            <div class="form-group"><label for="kegiatan">Kegiatan:</label><input type="text" id="kegiatan" required></div>
+            <div class="form-group"><label for="tempat">Tempat:</label><input type="text" id="tempat" required></div>
+            <div class="form-group"><label for="jumlahPeserta">Jumlah Peserta:</label><input type="number" id="jumlahPeserta" required></div>
+            <div class="form-group"><label for="peserta">Peserta (Contoh: Umum/Pejabat):</label><input type="text" id="peserta" required></div>
+            <div class="form-group"><label for="tanggal">Tanggal:</label><input type="date" id="tanggal" required></div>
+            <div class="form-group"><label for="eselon2">Narasumber Eselon II:</label><input type="text" id="eselon2"></div>
+            <div class="form-group"><label for="honorEselon2">Honor Eselon II (Rp.):</label><input type="number" id="honorEselon2" value="0"></div>
+            <div class="form-group"><label for="eselon3">Narasumber Eselon III:</label><input type="text" id="eselon3"></div>
+            <div class="form-group"><label for="honorEselon3">Honor Eselon III (Rp.):</label><input type="number" id="honorEselon3" value="0"></div>
+            <div class="form-group"><label for="keterangan">Keterangan:</label><textarea id="keterangan"></textarea></div>
+            <button onclick="tambahKegiatan()">Save</button>
+        </div>
+        ---
+        <h2>📋 Rekap Kegiatan sub Kualitas Keluarga (Mendatang)</h2>
+        <table id="tabelAktif">
+            <thead>
+                <tr>
+                    <th rowspan="2">No.</th>
+                    <th rowspan="2">Kegiatan</th>
+                    <th rowspan="2">Tempat</th>
+                    <th rowspan="2">Jumlah Peserta</th>
+                    <th rowspan="2">Peserta</th>
+                    <th rowspan="2">Tanggal</th>
+                    <th colspan="4" class="narasumber-header">Narasumber</th> <th rowspan="2">Keterangan</th>
+                    <th rowspan="2">Aksi</th>
+                </tr>
+                <tr>
+                    <th>Eselon II</th>
+                    <th>Honor Eselon II (Rp)</th>
+                    <th>Eselon III</th>
+                    <th>Honor Eselon III (Rp)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        ---
+        <h2> 🗑️ Tempat Sampah </h2>
+        <table id="tabelSampah" class="trash">
+            <thead>
+                <tr>
+                    <th rowspan="2">No.</th>
+                    <th rowspan="2">Kegiatan</th>
+                    <th rowspan="2">Tempat</th>
+                    <th rowspan="2">Jumlah Peserta</th>
+                    <th rowspan="2">Peserta</th>
+                    <th rowspan="2">Tanggal</th>
+                    <th colspan="4" class="narasumber-header">Narasumber</th> <th rowspan="2">Keterangan</th>
+                    <th rowspan="2">Aksi</th>
+                </tr>
+                <tr>
+                    <th>Eselon II</th>
+                    <th>Honor Eselon II (Rp)</th>
+                    <th>Eselon III</th>
+                    <th>Honor Eselon III (Rp)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
 <script>
-    // JavaScript untuk Logika Aplikasi
-    const form = document.getElementById('formKegiatan');
-    const inputKegiatan = document.getElementById('inputKegiatan');
-    const inputTanggal = document.getElementById('inputTanggal');
-    const inputWaktu = document.getElementById('inputWaktu');
-    const tabelBody = document.getElementById('tabelBody');
+        const USER_STORAGE_KEY = 'userCredentials';
+        let currentUserId = null;
+        let authMode = 'login'; 
+        let nextId = 1;
+        let isEditMode = false; 
+        let editingId = null;   
 
-    // 1. Fungsi untuk mendapatkan jadwal dari Local Storage
-    function getJadwal() {
-        // Ambil data dari localStorage, jika tidak ada, kembalikan array kosong
-        const jadwalString = localStorage.getItem('jadwalKegiatan');
-        return jadwalString ? JSON.parse(jadwalString) : [];
-    }
-
-    // 2. Fungsi untuk menyimpan jadwal ke Local Storage
-    function saveJadwal(jadwal) {
-        localStorage.setItem('jadwalKegiatan', JSON.stringify(jadwal));
-    }
-
-    // 3. Fungsi untuk menambahkan kegiatan baru
-    form.addEventListener('submit', function(e) {
-        e.preventDefault(); // Mencegah form submit biasa (reload halaman)
-        
-        const kegiatanBaru = {
-            kegiatan: inputKegiatan.value,
-            tanggal: inputTanggal.value,
-            waktu: inputWaktu.value
-        };
-
-        const jadwal = getJadwal();
-        jadwal.push(kegiatanBaru);
-        saveJadwal(jadwal);
-        
-        // Reset form dan render ulang tabel
-        form.reset();
-        renderTabel();
-    });
-
-    // 4. Fungsi untuk menghapus kegiatan
-    function hapusKegiatan(index) {
-        let jadwal = getJadwal();
-        
-        // Konfirmasi sebelum menghapus
-        if (confirm(`Yakin ingin menghapus kegiatan: "${jadwal[index].kegiatan}"?`)) {
-            jadwal.splice(index, 1); // Hapus 1 elemen pada posisi 'index'
-            saveJadwal(jadwal);
-            renderTabel();
+        // --- AUTHENTICATION FUNCTIONS ---
+        function getStorageKeyForUser(userId) {
+            return `dataKegiatan_${userId}`;
         }
-    }
-
-    // 5. Fungsi untuk menampilkan data ke dalam tabel
-    function renderTabel() {
-        const jadwal = getJadwal();
-        tabelBody.innerHTML = ''; // Kosongkan isi tabel
-
-        if (jadwal.length === 0) {
-            tabelBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada kegiatan terjadwal.</td></tr>';
-            return;
+        function hashPassword(password) {
+            // Catatan: Ini hanya mengembalikan plain text agar aplikasi berfungsi di browser tanpa library eksternal.
+            return password; 
         }
 
-        jadwal.forEach((item, index) => {
-            const row = tabelBody.insertRow();
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            document.getElementById('authTitle').textContent = authMode === 'login' ? 'Login' : 'Daftar Akun Baru';
+            document.getElementById('authPrimaryBtn').textContent = authMode === 'login' ? 'Login' : 'Daftar';
+            document.getElementById('authToggleBtn').textContent = authMode === 'login' ? 'Buat Akun Baru' : 'Kembali ke Login';
+            document.getElementById('authMessage').textContent = '';
+            document.getElementById('authUsername').value = '';
+            document.getElementById('authPassword').value = '';
+        }
+
+        function handleAuth() {
+            const username = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+            const msgElement = document.getElementById('authMessage');
+            msgElement.textContent = '';
+
+            if (!username || !password) {
+                msgElement.textContent = 'Username dan Password wajib diisi.';
+                return;
+            }
+
+            const hashedPassword = hashPassword(password);
+            let users = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || '{}');
+
+            if (authMode === 'register') {
+                if (users[username]) {
+                    msgElement.textContent = 'Username sudah terdaftar. Silakan gunakan Login.';
+                    return;
+                }
+                users[username] = hashedPassword;
+                localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(users));
+                msgElement.textContent = 'Pendaftaran berhasil! Silakan Login.';
+                toggleAuthMode();
+            } else { // Login Mode
+                if (users[username] && users[username] === hashedPassword) {
+                    currentUserId = username;
+                    localStorage.setItem('currentUser', username);
+                    loginSuccess();
+                } else {
+                    msgElement.textContent = 'Username atau Password salah.';
+                }
+            }
+        }
+
+        function checkLoginStatus() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (storedUser) {
+                currentUserId = storedUser;
+                loginSuccess();
+            } else {
+                const authSection = document.getElementById('authSection');
+                const appContent = document.getElementById('appContent');
+                if (authSection && appContent) {
+                    authSection.style.display = 'block';
+                    appContent.style.display = 'none';
+                }
+                authMode = 'login';
+                document.getElementById('authTitle').textContent = 'Login';
+                document.getElementById('authPrimaryBtn').textContent = 'Login';
+                document.getElementById('authToggleBtn').textContent = 'Buat Akun Baru';
+            }
+        }
+
+        function loginSuccess() {
+            const authSection = document.getElementById('authSection');
+            const appContent = document.getElementById('appContent');
+            const welcomeMessage = document.getElementById('welcomeMessage');
+
+            if (authSection && appContent && welcomeMessage) {
+                authSection.style.display = 'none';
+                appContent.style.display = 'block';
+                welcomeMessage.textContent = `Selamat datang, ${currentUserId}!`;
+            }
+            initializeAndLoad();
+        }
+
+        function logout() {
+            if (confirm("Anda yakin ingin keluar?")) {
+                localStorage.removeItem('currentUser');
+                currentUserId = null;
+                
+                const tabelAktifBody = document.querySelector('#tabelAktif tbody');
+                const tabelSampahBody = document.querySelector('#tabelSampah tbody');
+                
+                if (tabelAktifBody) tabelAktifBody.innerHTML = '';
+                if (tabelSampahBody) tabelSampahBody.innerHTML = '';
+                
+                checkLoginStatus();
+            }
+        }// --- DATA MANAGEMENT FUNCTIONS ---
+        function getKegiatanData() {
+            if (!currentUserId) return [];
+            const STORAGE_KEY_USER = getStorageKeyForUser(currentUserId);
+            const storedData = localStorage.getItem(STORAGE_KEY_USER);
+            let data = storedData ? JSON.parse(storedData) : [];
+            return data.filter(d => d.status === 'aktif' || d.status === 'sampah');
+        }
+
+        function saveKegiatanData(data) {
+            if (!currentUserId) return;
+            const STORAGE_KEY_USER = getStorageKeyForUser(currentUserId);
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(data));
+        }
+
+        function initializeAndLoad() {
+            let kegiatanArray = getKegiatanData();
+            nextId = 1;
+            if (kegiatanArray.length > 0) {
+                const maxId = kegiatanArray.reduce((max, item) => item.no > max ? item.no : max, 0);
+                nextId = maxId + 1;
+            }
+
+            kegiatanArray = kegiatanArray.map(item => ({
+                ...item,
+                eselon3: item.eselon3 || '',
+                honorEselon3: item.honorEselon3 || '0'
+            }));
+
+            displayAllTables(kegiatanArray);
+        }
+
+        function displayAllTables(kegiatanArray) {
+            const tabelAktifBody = document.querySelector('#tabelAktif tbody');
+            const tabelSampahBody = document.querySelector('#tabelSampah tbody');
+
+            if (tabelAktifBody) tabelAktifBody.innerHTML = '';
+            if (tabelSampahBody) tabelSampahBody.innerHTML = '';
+
+            const aktifData = kegiatanArray.filter(d => d.status === 'aktif');
+            const sampahData = kegiatanArray.filter(d => d.status === 'sampah');
+
+            aktifData.forEach(data => tampilkanDataKeTabel(data, '#tabelAktif tbody', 'aktif'));
+            sampahData.forEach(data => tampilkanDataKeTabel(data, '#tabelSampah tbody', 'sampah'));
+        }
+
+        function tambahKegiatan() {
+            if (!currentUserId) { alert('Anda harus login terlebih dahulu.'); return; }
+
+            const kegiatan = document.getElementById('kegiatan').value;
+            const tempat = document.getElementById('tempat').value;
+            const jumlahPeserta = document.getElementById('jumlahPeserta').value;
+            const peserta = document.getElementById('peserta').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const eselon2 = document.getElementById('eselon2').value;
+            const honorEselon2 = document.getElementById('honorEselon2').value;
+            const eselon3 = document.getElementById('eselon3').value;
+            const honorEselon3 = document.getElementById('honorEselon3').value;
+            const keterangan = document.getElementById('keterangan').value;
+
+            if (!kegiatan || !tempat || !tanggal) {
+                alert("Mohon lengkapi kolom Kegiatan, Tempat, dan Tanggal.");
+                return;
+            }
+
+            let kegiatanArray = getKegiatanData();
             
-            // Kolom Nomor
-            row.insertCell().textContent = index + 1;
-            // Kolom Kegiatan
-            row.insertCell().textContent = item.kegiatan;
-            // Kolom Tanggal
-            row.insertCell().textContent = item.tanggal;
-            // Kolom Waktu
-            row.insertCell().textContent = item.waktu;
+            if (isEditMode && editingId !== null) {
+                // Logic untuk mengedit data (Update)
+                const index = kegiatanArray.findIndex(item => item.no === editingId);
+                if (index !== -1) {
+                    kegiatanArray[index] = {
+                        ...kegiatanArray[index],
+                        kegiatan: kegiatan,
+                        tempat: tempat,
+                        jumlahPeserta: jumlahPeserta,
+                        peserta: peserta,
+                        tanggal: tanggal,
+                        eselon2: eselon2,
+                        honorEselon2: honorEselon2,
+                        eselon3: eselon3,
+                        honorEselon3: honorEselon3,
+                        keterangan: keterangan
+                    };
+                    alert(`Kegiatan No. ${editingId} berhasil diubah.`);
+                    resetFormState();
+                } else {
+                    alert('Data yang akan diubah tidak ditemukan.');
+                }
+            } else {
+                // Logic untuk menambah data baru (Save)
+                const dataBaru = {
+                    no: nextId++,
+                    kegiatan: kegiatan,
+                    tempat: tempat,
+                    jumlahPeserta: jumlahPeserta,
+                    peserta: peserta,
+                    tanggal: tanggal,
+                    eselon2: eselon2,
+                    honorEselon2: honorEselon2,
+                    eselon3: eselon3,
+                    honorEselon3: honorEselon3,
+                    keterangan: keterangan,
+                    status: 'aktif'
+                };
+                kegiatanArray.push(dataBaru);
+            }
             
-            // Kolom Aksi (Tombol Hapus)
-            const aksiCell = row.insertCell();
-            const tombolHapus = document.createElement('button');
-            tombolHapus.textContent = 'Hapus';
-            tombolHapus.classList.add('btn-hapus');
-            // Menambahkan event listener untuk tombol hapus
-            tombolHapus.onclick = () => hapusKegiatan(index);
-            aksiCell.appendChild(tombolHapus);
-        });
-    }
+            saveKegiatanData(kegiatanArray);
+            displayAllTables(kegiatanArray);
+            kosongkanForm();
+        }
 
-    // Panggil renderTabel saat halaman pertama kali dimuat
-    document.addEventListener('DOMContentLoaded', renderTabel);
+        function ubahStatus(idKegiatan, newStatus) {
+            if (!currentUserId) return;
+            let kegiatanArray = getKegiatanData();
+            const index = kegiatanArray.findIndex(item => item.no === idKegiatan);
 
-</script>
+            if (index !== -1) {
+                kegiatanArray[index].status = newStatus;
+                saveKegiatanData(kegiatanArray);
+                displayAllTables(kegiatanArray);
+                resetFormState();
+            }
+        }
 
+        function hapusPermanen(idKegiatan) {
+            if (!currentUserId) return;
+            if (!confirm("Anda yakin ingin menghapus kegiatan ini secara permanen? Aksi ini tidak dapat dibatalkan.")) {
+                return;
+            }
+
+            let kegiatanArray = getKegiatanData();
+            const updatedArray = kegiatanArray.filter(item => item.no !== idKegiatan);
+
+            saveKegiatanData(updatedArray);
+            displayAllTables(updatedArray);
+        }
+
+        // --- FITUR EDIT BARU ---
+        function editKegiatan(idKegiatan) {
+            if (!currentUserId) return;
+            const kegiatanArray = getKegiatanData();
+            const dataToEdit = kegiatanArray.find(item => item.no === idKegiatan);
+
+            if (dataToEdit) {
+                // Isi formulir dengan data yang akan diedit
+                document.getElementById('kegiatan').value = dataToEdit.kegiatan;
+                document.getElementById('tempat').value = dataToEdit.tempat;
+                document.getElementById('jumlahPeserta').value = dataToEdit.jumlahPeserta;
+                document.getElementById('peserta').value = dataToEdit.peserta;
+                document.getElementById('tanggal').value = dataToEdit.tanggal;
+                document.getElementById('eselon2').value = dataToEdit.eselon2;
+                document.getElementById('honorEselon2').value = dataToEdit.honorEselon2;
+                document.getElementById('eselon3').value = dataToEdit.eselon3;
+                document.getElementById('honorEselon3').value = dataToEdit.honorEselon3;
+                document.getElementById('keterangan').value = dataToEdit.keterangan;
+
+                // Atur status mode edit
+                isEditMode = true;
+                editingId = idKegiatan;
+                
+                // Ubah tampilan tombol Save menjadi Update
+                const saveBtn = document.querySelector('.form-container button');
+                saveBtn.textContent = 'Update';
+                saveBtn.style.backgroundColor = '#007bff'; 
+                
+                // Tambahkan tombol cancel edit
+                if (!document.getElementById('cancelEditBtn')) {
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.id = 'cancelEditBtn';
+                    cancelBtn.textContent = 'Batal Edit';
+                    cancelBtn.style.backgroundColor = '#ffc107';
+                    cancelBtn.type = 'button'; 
+                    cancelBtn.onclick = resetFormState;
+                    saveBtn.parentNode.insertBefore(cancelBtn, saveBtn.nextSibling);
+                }
+
+                alert(`Mode Edit aktif untuk Kegiatan No. ${idKegiatan}. Mohon ubah data di atas dan tekan Update.`);
+            } else {
+                alert('Data kegiatan tidak ditemukan.');
+            }
+        }
+
+        function resetFormState() {
+            isEditMode = false;
+            editingId = null;
+            kosongkanForm();
+            
+            const saveBtn = document.querySelector('.form-container button');
+            saveBtn.textContent = 'Save';
+            saveBtn.style.backgroundColor = '#6B8E23'; 
+            
+            const cancelBtn = document.getElementById('cancelEditBtn');
+            if (cancelBtn) {
+                cancelBtn.remove();
+            }
+        }
+        // --- END FITUR EDIT BARU ---
+
+        // --- DISPLAY AND FORMATTING FUNCTIONS ---
+        function tampilkanDataKeTabel(data, tableBodySelector, status) {
+            if (status !== 'aktif' && status !== 'sampah') {
+                return;
+            }
+
+            const formatHonor = (amount) => new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+
+            const formattedHonorEselon2 = formatHonor(data.honorEselon2);
+            const formattedHonorEselon3 = formatHonor(data.honorEselon3);
+
+            const tglObj = new Date(data.tanggal + 'T00:00:00');
+            const formattedTanggal = tglObj.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+
+            const tabelBody = document.querySelector(tableBodySelector);
+            if (!tabelBody) return;
+
+            const newRow = tabelBody.insertRow();
+
+            newRow.insertCell().textContent = data.no;
+            newRow.insertCell().textContent = data.kegiatan;
+            newRow.insertCell().textContent = data.tempat;
+            newRow.insertCell().textContent = data.jumlahPeserta;
+            newRow.insertCell().textContent = data.peserta;
+            newRow.insertCell().textContent = formattedTanggal;
+
+            newRow.insertCell().textContent = data.eselon2;
+            newRow.insertCell().textContent = formattedHonorEselon2;
+            newRow.insertCell().textContent = data.eselon3;
+            newRow.insertCell().textContent = formattedHonorEselon3;
+
+            newRow.insertCell().textContent = data.keterangan;
+
+            const actionCell = newRow.insertCell();
+
+            if (data.status === 'aktif') {
+                actionCell.innerHTML = `
+                    <button style="background-color: #007bff; margin-bottom: 5px;" onclick="editKegiatan(${data.no})">Edit</button>
+                    <button class="delete-btn" onclick="ubahStatus(${data.no}, 'sampah')">Hapus ke Sampah</button>
+                `;
+            } else if (data.status === 'sampah') {
+                actionCell.innerHTML = `
+                    <button class="restore-btn" onclick="ubahStatus(${data.no}, 'aktif')">Pulihkan</button>
+                    <button class="perm-delete-btn" onclick="hapusPermanen(${data.no})">Hapus Permanen</button>
+                `;
+            }
+        }
+
+        function kosongkanForm() {
+            document.getElementById('kegiatan').value = '';
+            document.getElementById('tempat').value = '';
+            document.getElementById('jumlahPeserta').value = '';
+            document.getElementById('peserta').value = '';
+            document.getElementById('tanggal').value = '';
+            document.getElementById('eselon2').value = '';
+            document.getElementById('honorEselon2').value = '0';
+            document.getElementById('eselon3').value = '';
+            document.getElementById('honorEselon3').value = '0';
+            document.getElementById('keterangan').value = '';
+        }
+
+        // Memastikan pengecekan status login berjalan saat dokumen selesai dimuat
+        document.addEventListener('DOMContentLoaded', checkLoginStatus);
+    </script>
 </body>
 </html>
